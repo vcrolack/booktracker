@@ -117,7 +117,7 @@ struct CreateBookUseCaseTests {
         let repository = MockBookRepository(books: [try Book.fixture(isbn: "123")])
         let sut = CreateBookUseCase(repository: repository)
         
-        await #expect(throws: BookDomainError.duplicated) {
+        await #expect(throws: CreateBookUseCaseError.duplicated) {
             _ = try await sut.execute(command: .fixture(isbn: "123"))
         }
         

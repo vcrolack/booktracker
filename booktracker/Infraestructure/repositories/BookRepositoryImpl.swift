@@ -22,6 +22,10 @@ final class BookRepositoryImpl: BookRepositoryProtocol {
         return try await localDataSource.fetchBook(by: id)
     }
     
+    func existsBook(withIsbn isbn: String) async throws -> Bool {
+        return try await localDataSource.existsBook(withIsbn: isbn)
+    }
+    
     func fetchBooks(matching filter: BookFilter?) async throws -> [Book] {
        return try await localDataSource.fetchBooks(matching: filter)
     }

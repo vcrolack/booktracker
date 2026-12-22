@@ -29,8 +29,7 @@ struct BookFilter: Equatable {
 protocol BookRepositoryProtocol: Sendable {
     func fetchBooks(matching filter: BookFilter?) async throws -> [Book]
     func fetchBook(by id: UUID) async throws -> Book?
-    
+    func existsBook(withIsbn isbn: String) async throws -> Bool
     func save(book: Book) async throws
-    
     func delete(bookId: UUID) async throws
 }

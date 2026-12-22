@@ -63,4 +63,8 @@ actor MockBookRepository: BookRepositoryProtocol {
         if let deleteError { throw deleteError }
         if let error { throw error }
     }
+    
+    func existsBook(withIsbn isbn: String) async throws -> Bool {
+        books.contains { $0.isbn == isbn }
+    }
 }

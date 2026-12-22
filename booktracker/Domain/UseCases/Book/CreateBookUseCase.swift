@@ -7,6 +7,10 @@
 
 import Foundation
 
+enum CreateBookUseCaseError: Error  {
+    case duplicated
+}
+
 protocol CreateBookUseCaseProtocol {
     func execute(command: CreateBookCommand) async throws -> UUID
 }
@@ -19,8 +23,11 @@ final class CreateBookUseCase: CreateBookUseCaseProtocol {
     }
     
     func execute(command: CreateBookCommand) async throws -> UUID {
-        // TODO: validar si el libro ya existe
-        var newBook = try Book(
+        if let isbn = command.isbn, try await repository.existsBook(withIsbn: isbn) {
+            throw CreateBookUseCaseError.duplicated
+        }
+        
+        let newBook = try Book(
             title: command.title,
             author: command.author,
             pages: command.pages,

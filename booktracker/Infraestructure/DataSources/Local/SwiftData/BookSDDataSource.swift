@@ -11,6 +11,7 @@ import SwiftData
 protocol BookLocalDataSourceProtocol: Sendable {
     func save(book: Book) async throws
     func fetchBook(by id: UUID) async throws -> Book?
+    func existsBook(withIsbn isbn: String) async throws -> Bool
     func fetchBooks(matching filter: BookFilter?) async throws -> [Book]
     func deleteBook(by id: UUID) async throws
 }
@@ -45,15 +46,12 @@ actor BookSDDataSource: BookLocalDataSourceProtocol {
                 existingBookSD.endDate = book.endDate
                 existingBookSD.abandonReason = book.abandonReason
                 existingBookSD.updatedAt = book.updatedAt
-                // 💡 Nota: No actualizamos 'createdAt' para no perder la fecha original
                 
             } else {
-                // ✨ 2B. MODO CREACIÓN: Es un libro totalmente nuevo, lo insertamos
                 let newBookSD = BookMapper.toDataModel(from: book)
                 modelContext.insert(newBookSD)
             }
             
-            // 3. 💾 Guardamos los cambios de contexto (SwiftData sabrá si hacer INSERT o UPDATE)
             try modelContext.save()
             
         } catch {
@@ -77,6 +75,11 @@ actor BookSDDataSource: BookLocalDataSourceProtocol {
         } catch {
             throw DataSourceError.fetchFailed(error.localizedDescription)
         }
+    }
+    
+    func existsBook(withIsbn isbn: String) async throws -> Bool {
+        let descriptor = FetchDescriptor<BookSD>(predicate: #Predicate { $0.isbn == isbn })
+        return try modelContext.fetchCount(descriptor) > 0
     }
     
     // MARK: - Fetch All (Con Filtro y Ordenamiento Híbrido)
