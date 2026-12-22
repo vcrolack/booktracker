@@ -54,8 +54,8 @@ actor MockBookRepository: BookRepositoryProtocol {
     }
     
     func save(book: booktracker.Book) async throws {
-        savedBooks.append(book)
         if let saveError { throw saveError}
+        savedBooks.append(book)
     }
     
     func delete(bookId: UUID) async throws {

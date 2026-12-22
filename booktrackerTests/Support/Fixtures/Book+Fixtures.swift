@@ -17,6 +17,7 @@ extension Book {
         currentPage: Int? = nil,
         ownership: Ownership = .owner,
         status: BookStatus = .wishlist,
+        isbn: String? = nil,
         date: Date = Date(timeIntervalSince1970: 1_700_000_000)
     ) throws -> Book {
         var book = try Book(
@@ -27,7 +28,8 @@ extension Book {
             currentPage: currentPage,
             ownership: ownership,
             status: status == .wishlist ? .wishlist : .toRead,
-            createdAt: date
+            isbn: isbn,
+            createdAt: date,
         )
         
         switch status {

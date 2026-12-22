@@ -41,7 +41,7 @@ struct AbandonBookUseCaseTests {
     }
     
     @Test("Cannot abandon book from another state different of reading")
-    func cannotAbandoBookFromInvalidState() async throws {
+    func cannotAbandonBookFromInvalidState() async throws {
         let book = try Book.fixture(id: bookId, status: .wishlist)
         let repository = MockBookRepository(books: [book])
         let sut = AbandonBookUseCase(repository: repository)
