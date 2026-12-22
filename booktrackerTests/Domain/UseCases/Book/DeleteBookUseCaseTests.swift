@@ -12,6 +12,7 @@ import Testing
 @Suite("DeleteBookUseCase")
 struct DeleteBookUseCaseTests {
     let bookId = UUID()
+    let boom = DataSourceError.deleteFailed("boom")
     
     private func makeSUT(
         bookExists: Bool = true,
@@ -67,6 +68,37 @@ struct DeleteBookUseCaseTests {
         #expect(await recorder.calls == [
             .fetchBook(bookId),
             .deleteSessions(bookId)
+        ])
+    }
+    
+    @Test("If fails remove from collections, propagate the error and stop the execution")
+    func collectionsFailureStopsBeforeDeletingBook() async throws {
+        let (sut, recorder) = try makeSUT(collectionsError: boom)
+        
+        await #expect(throws: DataSourceError.self) {
+            try await sut.execute(bookId: bookId)
+        }
+        
+        #expect(await recorder.calls == [
+            .fetchBook(bookId),
+            .deleteSessions(bookId),
+            .removeFromCollections(bookId)
+        ])
+    }
+    
+    @Test("If delete book fails, deps are cleaned")
+    func deleteBookFailureAfterCleanup() async throws {
+        let (sut, recorder) = try makeSUT(deleteError: boom)
+        
+        await #expect(throws: DataSourceError.self) {
+            try await sut.execute(bookId: bookId)
+        }
+        
+        #expect(await recorder.calls == [
+            .fetchBook(bookId),
+            .deleteSessions(bookId),
+            .removeFromCollections(bookId),
+            .deleteBook(bookId)
         ])
     }
 }

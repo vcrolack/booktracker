@@ -15,22 +15,26 @@ actor MockBookRepository: BookRepositoryProtocol {
     private let deleteError: (any Error)?
     private let recorder: CallRecorder?
     private let error: (any Error)?
+    private let saveError: (any Error)?
     
     private(set) var fetchBooksCallCount = 0
     private(set) var receivedFilters: [BookFilter?] = []
+    private(set) var savedBooks: [Book] = []
     
     init(
         books: [Book] = [],
         fetchError: (any Error)? = nil,
         deleteError: (any Error)? = nil,
         recorder: CallRecorder? = nil,
-        error: (any Error)? = nil
+        error: (any Error)? = nil,
+        saveError: (any Error)? = nil
     ) {
         self.books = books
         self.fetchError = fetchError
         self.deleteError = deleteError
         self.recorder = recorder
         self.error = error
+        self.saveError = saveError
     }
     
     func fetchBooks(matching filter: BookFilter?) async throws -> [Book] {
@@ -50,7 +54,8 @@ actor MockBookRepository: BookRepositoryProtocol {
     }
     
     func save(book: booktracker.Book) async throws {
-        Issue.record("save no should call in this test")
+        savedBooks.append(book)
+        if let saveError { throw saveError}
     }
     
     func delete(bookId: UUID) async throws {
