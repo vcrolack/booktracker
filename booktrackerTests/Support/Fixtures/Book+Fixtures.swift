@@ -17,17 +17,31 @@ extension Book {
         currentPage: Int? = nil,
         ownership: Ownership = .owner,
         status: BookStatus = .wishlist,
-        createdAt: Date = Date(timeIntervalSince1970: 1_700_000_000)
+        date: Date = Date(timeIntervalSince1970: 1_700_000_000)
     ) throws -> Book {
-        try Book(
+        var book = try Book(
             id: id,
             title: title,
             author: author,
             pages: pages,
             currentPage: currentPage,
             ownership: ownership,
-            status: status,
-            createdAt: createdAt
+            status: status == .wishlist ? .wishlist : .toRead,
+            createdAt: date
         )
+        
+        switch status {
+        case .wishlist, .toRead:
+            break
+        case .reading:
+            try book.startReading(at: date)
+        case .finalized:
+            try book.startReading(at: date)
+            try book.finishReading(at: date)
+        case .abandoned:
+            try book.startReading(at: date)
+            try book.abandon(at: date)
+        }
+        return book
     }
 }

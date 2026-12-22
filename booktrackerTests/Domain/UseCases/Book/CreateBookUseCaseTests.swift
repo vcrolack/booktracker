@@ -43,7 +43,7 @@ struct CreateBookUseCaseTests {
         let repository = MockBookRepository()
         let sut = CreateBookUseCase(repository: repository)
         
-        await #expect(throws: BookDomainError.invalidStateTransition(from: status, to: status)) {
+        await #expect(throws: BookDomainError.invalidInitialStatus(status)) {
             _ = try await sut.execute(command: .fixture(status: status))
         }
     }

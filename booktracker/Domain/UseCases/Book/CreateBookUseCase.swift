@@ -33,17 +33,6 @@ final class CreateBookUseCase: CreateBookUseCaseProtocol {
             overview: command.overview,
         )
         
-        switch command.status {
-            case .reading:
-                try newBook.startReading(at: Date())
-            case .finalized:
-                try newBook.finishReading(at: Date(), rating: nil, review: nil)
-            case .abandoned:
-                try newBook.abandon(reason: nil)
-            default:
-                break
-        }
-        
         try await repository.save(book: newBook)
         
         return newBook.id

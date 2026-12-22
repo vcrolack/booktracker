@@ -15,6 +15,14 @@ enum BookStatus: String, Equatable, CaseIterable, Codable {
     case abandoned
 }
 
+extension BookStatus {
+    static let initialStatuses: [BookStatus] = [.wishlist, .toRead]
+    
+    var isValidInitialStatus: Bool {
+        Self.initialStatuses.contains(self)
+    }
+}
+
 enum Ownership: String, Equatable, CaseIterable, Codable {
     case owner
     case notOwner
@@ -28,6 +36,7 @@ enum BookDomainError: Error, Equatable {
     case emptyTitleOrAuthor
     case invalidPageCount
     case invalidCurrentPage(currentPage: Int, totalPages: Int)
+    case invalidInitialStatus(BookStatus)
 }
 
 struct Book: Identifiable, Equatable, Codable {
@@ -72,6 +81,9 @@ struct Book: Identifiable, Equatable, Codable {
         overview: String? = nil,
         createdAt: Date = Date()
     ) throws {
+        guard status.isValidInitialStatus else {
+            throw BookDomainError.invalidInitialStatus(status)
+        }
         self.id = id
         self.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         self.author = author.trimmingCharacters(in: .whitespacesAndNewlines)

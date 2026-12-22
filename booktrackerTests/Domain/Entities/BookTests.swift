@@ -127,7 +127,6 @@ struct BookStartReadingTests {
         }
         
         #expect(book.status == status)
-        #expect(book.startDate == nil)
     }
 }
 
@@ -207,7 +206,6 @@ struct BookAbandonTests {
         
         #expect(book.status == status)
         #expect(book.abandonReason == nil)
-        #expect(book.endDate == nil)
     }
 }
 

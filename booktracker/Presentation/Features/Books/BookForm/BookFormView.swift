@@ -32,7 +32,7 @@ struct BookFormView: View {
                 // SECCIÓN 2: Metadatos
                 Section(header: Text("Detalles"), footer: Text("Opcional: Pega la url de una imagen para una portada.")) {
                     Picker("Estado", selection: $viewModel.status) {
-                        ForEach([BookStatus.wishlist, BookStatus.toRead], id: \.self) { status in
+                        ForEach(BookStatus.initialStatuses, id: \.self) { status in
                             Text(status.uiLabel).tag(status)
                         }
                     }
